@@ -68,23 +68,22 @@ class AttendanceIndexTest extends TestCase
         $this->superAdmin->assignRole(Role::findOrCreate(RoleEnum::SuperAdmin->value, 'web'));
     }
 
-    public function test_attendance_index_shows_assignments_of_deleted_classes_to_super_admin(): void
+    public function test_attendance_index_only_renders_non_deleted_classes_for_super_admin(): void
     {
         $this->makeAssignment($this->class);
         $this->makeAssignment($this->otherClass);
 
         $this->otherClass->delete();
 
-        // A soft-deleted class still renders on the attendance index for a
-        // super admin so it can be reviewed or re-attended.
+        // A soft-deleted class must not render on the attendance index,
+        // even for a super admin.
         $this->actingAs($this->superAdmin)
             ->get(route('attendance.index'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Attendance/Index')
-                ->has('assignments', 2)
+                ->has('assignments', 1)
                 ->where('assignments.0.school_class.name', 'Grade 5')
-                ->where('assignments.1.school_class.name', 'Grade 6')
                 ->where('isSuperAdmin', true)
             );
     }
@@ -125,7 +124,7 @@ class AttendanceIndexTest extends TestCase
             );
     }
 
-    public function test_deleting_a_class_still_renders_on_attendance_index_for_super_admin(): void
+    public function test_deleting_a_class_hides_it_from_attendance_index_for_super_admin(): void
     {
         $this->makeAssignment($this->class);
         $this->makeAssignment($this->otherClass);
@@ -139,15 +138,14 @@ class AttendanceIndexTest extends TestCase
             'school_class_id' => $this->otherClass->id,
         ]);
 
-        // … but super admins still see both classes on the attendance index.
+        // … and the deleted class no longer renders on the attendance index.
         $this->actingAs($this->superAdmin)
             ->get(route('attendance.index'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Attendance/Index')
-                ->has('assignments', 2)
+                ->has('assignments', 1)
                 ->where('assignments.0.school_class.name', 'Grade 5')
-                ->where('assignments.1.school_class.name', 'Grade 6')
             );
     }
 

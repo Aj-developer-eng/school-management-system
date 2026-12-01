@@ -26,24 +26,14 @@ class AttendanceController extends Controller
         $isSuperAdmin = $user->hasRole(RoleEnum::SuperAdmin->value);
         $teacher = Teacher::where('user_id', $user->id)->first();
 
-        $assignments = TeacherSubjectAssignment::with('teacher.user:id,name')
-            ->when($isSuperAdmin, function ($q): void {
-                // Super admins see every assignment, including those whose
-                // class has been soft-deleted (removed from /classes). The
-                // class is eager-loaded with trashed rows so its name still
-                // resolves on the attendance index.
-                $q->withTrashed()
-                    ->with(['schoolClass' => function ($sub): void {
-                        $sub->withTrashed()->select('id', 'name');
-                    }]);
-            }, function ($q): void {
-                $q->with('schoolClass:id,name');
-            })
+        $assignments = TeacherSubjectAssignment::with('teacher.user:id,name', 'schoolClass:id,name')
+            // Only assignments whose class is not soft-deleted render on the
+            // attendance index, for every role.
+            ->whereHas('schoolClass')
             ->when(! $isSuperAdmin, function ($q) use ($teacher): void {
                 // Teachers only see their own live assignments for live classes.
                 $q->where('teacher_id', $teacher?->id)
-                    ->whereNull('deleted_at')
-                    ->whereHas('schoolClass');
+                    ->whereNull('deleted_at');
             })
             ->orderBy('school_class_id')
             ->get();
