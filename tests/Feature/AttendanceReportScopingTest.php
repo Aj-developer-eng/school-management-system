@@ -136,6 +136,41 @@ class AttendanceReportScopingTest extends TestCase
         );
     }
 
+    public function test_deleted_students_do_not_appear_on_attendance_report(): void
+    {
+        [$teacherUser, $teacher] = $this->makeTeacher();
+
+        $assignment = $this->makeAssignment($teacher, 'Grade 5', 'G5', 5);
+        $liveRecord = $this->recordAttendance($assignment, 'ADM-001', $teacherUser, 'present');
+
+        $deletedStudent = Student::create([
+            'user_id' => User::factory()->create()->id,
+            'admission_number' => 'ADM-DEL',
+            'admission_date' => now()->toDateString(),
+        ]);
+        Attendance::create([
+            'student_id' => $deletedStudent->id,
+            'teacher_subject_assignment_id' => $assignment->id,
+            'academic_session_id' => $assignment->academic_session_id,
+            'school_class_id' => $assignment->school_class_id,
+            'recorded_by' => $teacherUser->id,
+            'attendance_date' => today()->toDateString(),
+            'status' => 'absent',
+        ]);
+        $deletedStudent->delete();
+
+        $response = $this->actingAs($teacherUser)->get(route('attendance.report'));
+
+        $response->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('Attendance/Report')
+            ->has('records.data', 1)
+            ->where('records.data.0.id', $liveRecord->id)
+            ->where('summary.total', 1)
+            ->where('summary.present', 1)
+            ->where('summary.absent', 0)
+        );
+    }
+
     /**
      * @return array{0: User, 1: Teacher}
      */

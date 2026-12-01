@@ -181,6 +181,9 @@ class AttendanceController extends Controller
                 'schoolClass:id,name',
                 'assignment.teacher.user:id,name',
             ])
+            // Exclude attendance records of soft-deleted students so deleted
+            // students do not surface on the attendance report.
+            ->whereHas('student')
             ->when($scopedStudentIds, function ($q) use ($scopedStudentIds): void {
                 $q->whereIn('student_id', $scopedStudentIds);
             })
@@ -207,6 +210,7 @@ class AttendanceController extends Controller
         if ($request->filled('student_name')) {
             $query->join('students', 'students.id', '=', 'attendances.student_id')
                 ->join('users', 'users.id', '=', 'students.user_id')
+                ->whereNull('students.deleted_at')
                 ->where('users.name', 'like', '%' . $request->input('student_name') . '%');
         }
 
