@@ -85,19 +85,19 @@
                     <p class="label">Gender</p>
                     <p class="value">{{ $student->gender ? ucfirst($student->gender) : '—' }}</p>
                 </div>
-                <div class="detail-item">
+                <!-- <div class="detail-item">
                     <p class="label">Blood Group</p>
                     <p class="value">{{ $student->blood_group ?? '—' }}</p>
                 </div>
                 <div class="detail-item">
                     <p class="label">Religion</p>
                     <p class="value">{{ $student->religion ?? '—' }}</p>
-                </div>
-                <div class="detail-item">
+                </div> -->
+                <!-- <div class="detail-item">
                     <p class="label">Nationality</p>
                     <p class="value">{{ $student->nationality ?? '—' }}</p>
-                </div>
-                <div class="detail-item">
+                </div> -->
+                <!-- <div class="detail-item">
                     <p class="label">CNIC / B-Form</p>
                     <p class="value">{{ $student->cnic_bform ?? '—' }}</p>
                 </div>
@@ -112,7 +112,7 @@
                 <div class="detail-item">
                     <p class="label">Medical Notes</p>
                     <p class="value">{{ $student->medical_notes ?? '—' }}</p>
-                </div>
+                </div> -->
                 <div class="detail-item" style="grid-column: span 3;">
                     <p class="label">Address</p>
                     <p class="value">{{ $student->address ?? '—' }}</p>
@@ -127,17 +127,17 @@
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th>Session</th>
+                            <!-- <th>Session</th> -->
                             <th>Class</th>
-                            <th>Enrolled On</th>
+                            <!-- <th>Enrolled On</th> -->
                         </tr>
                     </thead>
                     <tbody>
                         @foreach ($student->enrollments as $enrollment)
                             <tr>
-                                <td>{{ $enrollment->academicSession?->name ?? '—' }}</td>
+                                <!-- <td>{{ $enrollment->academicSession?->name ?? '—' }}</td> -->
                                 <td>{{ $enrollment->schoolClass?->name ?? '—' }}</td>
-                                <td>{{ $enrollment->enrolled_on?->format('d M Y') ?? '—' }}</td>
+                                <!-- <td>{{ $enrollment->enrolled_on?->format('d M Y') ?? '—' }}</td> -->
                             </tr>
                         @endforeach
                     </tbody>
