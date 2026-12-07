@@ -89,6 +89,16 @@ export default function Index({ students, filters }) {
             render: (row) => <StatusBadge active={row.is_active} />,
         },
         {
+            key: 'parents_count',
+            label: 'Parent',
+            width: '100px',
+            render: (row) => (
+                <span className="text-gray-900 dark:text-gray-100">
+                    {row.parents_count ?? 0}
+                </span>
+            ),
+        },
+        {
             key: 'actions',
             label: 'Actions',
             width: '200px',
@@ -157,6 +167,9 @@ export default function Index({ students, filters }) {
 
                 <div className="mt-3 space-y-1 text-sm text-gray-600 dark:text-gray-300">
                     <p className="break-all">{row.user?.email ?? '—'}</p>
+                    <p className="break-all">
+                        Parents: <span className="font-medium">{row.parents_count ?? 0}</span>
+                    </p>
                     <p className="break-all">
                         {phone ? (
                             whatsappNumber ? (

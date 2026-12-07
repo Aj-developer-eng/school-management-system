@@ -28,7 +28,8 @@ class StudentController extends Controller
         // Only the user relation is needed on the index — enrollment details
         // (class, session) belong to the student's show/edit pages.
         $query = Student::query()
-            ->with('user');
+            ->with('user')
+            ->withCount('parents');
 
         if ($request->search) {
             $query->whereHas('user', function ($q) use ($request): void {
