@@ -4,6 +4,7 @@ import CreateButton from '@/Components/Ui/CreateButton';
 import DataTable from '@/Components/Ui/DataTable';
 import DeleteButton from '@/Components/Ui/DeleteButton';
 import EditLink from '@/Components/Ui/EditLink';
+import Modal from '@/Components/Modal';
 import Pagination from '@/Components/Ui/Pagination';
 import SearchInput from '@/Components/Ui/SearchInput';
 import StatusBadge from '@/Components/Ui/StatusBadge';
@@ -12,12 +13,47 @@ import useFilter from '@/hooks/useFilter';
 import { useAuth } from '@/utils/authorization';
 import { confirmAction } from '@/utils/swal';
 import { Link, router } from '@inertiajs/react';
-import { Download, Eye, Power } from 'lucide-react';
+import { Download, Eye, Power, Users, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
 export default function Index({ students, filters }) {
     const { can, isSuperAdmin } = useAuth();
     const handleSearch = useFilter('students.index');
     const hasRows = Boolean(students?.data?.length);
+
+    // Hover-triggered parent modal -----------------------------------------
+    const [hoveredParents, setHoveredParents] = useState(null);
+    const hoverTimer = useRef(null);
+
+    const cancelPendingHover = () => {
+        if (hoverTimer.current) {
+            clearTimeout(hoverTimer.current);
+            hoverTimer.current = null;
+        }
+    };
+
+    // Small hover-intent delay so a cursor sweeping across the table does not
+    // flash the modal open accidentally.
+    const openOnHover = (parents) => {
+        cancelPendingHover();
+        hoverTimer.current = setTimeout(() => {
+            hoverTimer.current = null;
+            setHoveredParents(parents);
+        }, 300);
+    };
+
+    // Click/tap fallback so touch and keyboard users can open it too.
+    const openOnClick = (parents) => {
+        cancelPendingHover();
+        setHoveredParents(parents);
+    };
+
+    const closeParentModal = () => {
+        cancelPendingHover();
+        setHoveredParents(null);
+    };
+
+    useEffect(() => cancelPendingHover, []);
 
     const toggleActive = async (row) => {
         const action = row.is_active ? 'deactivate' : 'activate';
@@ -89,14 +125,25 @@ export default function Index({ students, filters }) {
             render: (row) => <StatusBadge active={row.is_active} />,
         },
         {
-            key: 'parents_count',
+            key: 'parents',
             label: 'Parent',
-            width: '100px',
-            render: (row) => (
-                <span className="text-gray-900 dark:text-gray-100">
-                    {row.parents_count ?? 0}
-                </span>
-            ),
+            width: '120px',
+            render: (row) => {
+                const parents = row.parents ?? [];
+                return (
+                    <button
+                        type="button"
+                        onMouseEnter={() => openOnHover(parents)}
+                        onMouseLeave={cancelPendingHover}
+                        onClick={() => openOnClick(parents)}
+                        title="View attached parents"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
+                    >
+                        <Users className="h-3.5 w-3.5" />
+                        {parents.length}
+                    </button>
+                );
+            },
         },
         {
             key: 'actions',
@@ -167,9 +214,13 @@ export default function Index({ students, filters }) {
 
                 <div className="mt-3 space-y-1 text-sm text-gray-600 dark:text-gray-300">
                     <p className="break-all">{row.user?.email ?? '—'}</p>
-                    <p className="break-all">
-                        Parents: <span className="font-medium">{row.parents_count ?? 0}</span>
-                    </p>
+                    <button
+                        type="button"
+                        onClick={() => openOnClick(row.parents ?? [])}
+                        className="text-xs font-medium text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
+                    >
+                        Parents: <span className="font-medium">{row.parents?.length ?? 0}</span>
+                    </button>
                     <p className="break-all">
                         {phone ? (
                             whatsappNumber ? (
@@ -273,6 +324,89 @@ export default function Index({ students, filters }) {
 
                 <Pagination {...students} />
             </Card>
+
+            <ParentModal parents={hoveredParents} onClose={closeParentModal} />
         </AuthenticatedLayout>
+    );
+};
+
+// Hover modal showcasing a student's attached parents with an edit CTA.
+function ParentModal({ parents, onClose }) {
+    const parentList = parents ?? [];
+
+    return (
+        <Modal show={Boolean(parents)} onClose={onClose} maxWidth="2xl">
+            <div>
+                <div className="flex items-start justify-between gap-4 border-b border-gray-200 px-6 py-4 dark:border-gray-700">
+                    <div>
+                        <h2 className="flex items-center gap-2 text-sm font-semibold uppercase text-gray-500 dark:text-gray-400">
+                            <Users className="h-4 w-4" />
+                            Attached Parents
+                        </h2>
+                        <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
+                            {parentList.length} attached parent{parentList.length === 1 ? '' : 's'}
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="rounded-md p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-300"
+                        title="Close"
+                    >
+                        <X className="h-5 w-5" />
+                    </button>
+                </div>
+
+                <div className="max-h-[65vh] overflow-y-auto p-4">
+                    {parentList.length > 0 ? (
+                        <ul className="space-y-3">
+                            {parentList.map((parent) => (
+                                <li
+                                    key={parent.id}
+                                    className="rounded-xl border border-gray-200 p-4 transition-colors hover:border-indigo-300 hover:bg-indigo-50/40 dark:border-gray-700 dark:hover:border-indigo-500/40 dark:hover:bg-indigo-500/5"
+                                >
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div>
+                                            <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                                                {parent.user?.name ?? '—'}
+                                            </p>
+                                            {parent.user?.email && (
+                                                <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                                                    {parent.user.email}
+                                                </p>
+                                            )}
+                                            {parent.user?.phone && (
+                                                <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                                                    {parent.user.phone}
+                                                </p>
+                                            )}
+                                            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                                {parent.pivot?.guardian_type ? (
+                                                    <>
+                                                        {parent.pivot.guardian_type}
+                                                        {parent.pivot.is_primary_contact ? ' (Primary)' : ''}
+                                                    </>
+                                                ) : (
+                                                    '—'
+                                                )}
+                                            </p>
+                                        </div>
+                                        <EditLink
+                                            routeName="parents.edit"
+                                            params={parent.id}
+                                            className="text-xs"
+                                        />
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <p className="text-sm text-gray-500 dark:text-gray-400 text-center">
+                            No parents attached.
+                        </p>
+                    )}
+                </div>
+            </div>
+        </Modal>
     );
 }

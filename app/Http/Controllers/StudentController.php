@@ -29,7 +29,9 @@ class StudentController extends Controller
         // (class, session) belong to the student's show/edit pages.
         $query = Student::query()
             ->with('user')
-            ->withCount('parents');
+            ->with(['parents' => function ($q): void {
+                $q->with('user:id,name,email,phone')->orderBy('id');
+            }]);
 
         if ($request->search) {
             $query->whereHas('user', function ($q) use ($request): void {
