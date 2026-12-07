@@ -92,7 +92,7 @@ export default function Index({ users, filters, scope, payrollMonth, payrollSumm
             }
         >
             {isHrm && payrollSummary && (
-                <div className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <SummaryCard label="Staff" value={payrollSummary.staff} tone="indigo" />
                     <SummaryCard label="Paid" value={payrollSummary.paid} tone="emerald" />
                     <SummaryCard label="Unpaid" value={payrollSummary.unpaid} tone="rose" />
@@ -137,7 +137,7 @@ function MonthSelector({ month }) {
                     router.get(route('hrm.index'), { month: e.target.value }, { preserveScroll: true });
                 }
             }}
-            className="rounded-lg border-gray-300 bg-white text-sm text-gray-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200"
+            className="w-full sm:w-56 rounded-lg border-gray-300 bg-white text-sm text-gray-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200"
         />
     );
 }
@@ -167,7 +167,7 @@ function PayrollCell({ user, month, canManage }) {
     const isPaid = status === 'paid';
 
     return (
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2">
             <input
                 type="number"
                 min="0"
@@ -182,7 +182,7 @@ function PayrollCell({ user, month, canManage }) {
                 }}
                 disabled={!canManage || saving}
                 title="Monthly salary"
-                className="w-28 rounded-md border-gray-300 bg-white text-sm text-gray-700 focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200"
+                className="w-full rounded-md border-gray-300 bg-white text-sm text-gray-700 focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200 sm:w-28"
             />
             {isPaid ? (
                 <button
@@ -193,7 +193,7 @@ function PayrollCell({ user, month, canManage }) {
                         save('unpaid');
                     }}
                     title="Click to mark as unpaid"
-                    className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-300"
+                    className="inline-flex w-full sm:w-auto items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-300"
                 >
                     <BadgeCheck size={14} />
                     Paid
@@ -208,7 +208,7 @@ function PayrollCell({ user, month, canManage }) {
                         save('paid');
                     }}
                     title="Click to mark as paid"
-                    className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-300"
+                    className="inline-flex w-full sm:w-auto items-center gap-1 rounded-md bg-rose-50 px-2 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-300"
                 >
                     Unpaid
                 </button>

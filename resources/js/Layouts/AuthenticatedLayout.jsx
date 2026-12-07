@@ -28,7 +28,7 @@ export default function AuthenticatedLayout({ title, breadcrumbs = [], actions, 
                                     </h1>
                                 )}
                             </div>
-                            {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+                            {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
                         </div>
                     )}
 
