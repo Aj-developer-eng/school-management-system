@@ -1,53 +1,65 @@
 import { router } from '@inertiajs/react';
-import { Search } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { visibleNavigation } from '@/config/navigation';
-import { useAuth } from '@/utils/authorization';
+import { Search, User, Library, GraduationCap } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+const ICONS = {
+    user: User,
+    teacher: Library,
+    student: GraduationCap,
+};
 
 export default function GlobalSearch() {
-    const { can } = useAuth();
     const [query, setQuery] = useState('');
     const [open, setOpen] = useState(false);
+    const [results, setResults] = useState([]);
     const [activeIndex, setActiveIndex] = useState(0);
     const containerRef = useRef(null);
     const inputRef = useRef(null);
+    const debounceRef = useRef(null);
 
-    const items = useMemo(
-        () => visibleNavigation(can).flatMap((group) => group.items),
-        [can],
-    );
+    const search = useCallback(async (term) => {
+        if (!term.trim()) {
+            setResults([]);
+            return;
+        }
 
-    const results = useMemo(() => {
-        if (!query.trim()) return [];
-        const term = query.trim().toLowerCase();
-        return items.filter((item) => item.label.toLowerCase().includes(term)).slice(0, 8);
-    }, [items, query]);
-
-    useEffect(() => {
-        const onKeyDown = (event) => {
-            if ((event.metaKey || event.ctrlKey) && event.key === 'k') {
-                event.preventDefault();
-                inputRef.current?.focus();
-            }
-        };
-        const onClickOutside = (event) => {
-            if (containerRef.current && !containerRef.current.contains(event.target)) {
-                setOpen(false);
-            }
-        };
-        document.addEventListener('keydown', onKeyDown);
-        document.addEventListener('mousedown', onClickOutside);
-        return () => {
-            document.removeEventListener('keydown', onKeyDown);
-            document.removeEventListener('mousedown', onClickOutside);
-        };
+        try {
+            const response = await fetch(route('search', {}, false)+'?q='+encodeURIComponent(term), {
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+            const data = await response.json();
+            setResults(data);
+        } catch (error) {
+            console.error('Global search failed:', error);
+            setResults([]);
+        }
     }, []);
 
-    const goTo = (item) => {
+    useEffect(() => {
+        if (debounceRef.current) {
+            clearTimeout(debounceRef.current);
+        }
+
+        debounceRef.current = setTimeout(() => {
+            search(query);
+        }, 300);
+
+        return () => {
+            if (debounceRef.current) {
+                clearTimeout(debounceRef.current);
+            }
+        };
+    }, [query, search]);
+
+    const goTo = useCallback((url) => {
         setQuery('');
         setOpen(false);
-        router.visit(route(item.routeName));
-    };
+        setActiveIndex(0);
+        router.visit(url);
+    }, []);
 
     const handleKeyDown = (event) => {
         if (event.key === 'ArrowDown') {
@@ -58,7 +70,7 @@ export default function GlobalSearch() {
             setActiveIndex((i) => Math.max(i - 1, 0));
         } else if (event.key === 'Enter' && results[activeIndex]) {
             event.preventDefault();
-            goTo(results[activeIndex]);
+            goTo(results[activeIndex].url);
         } else if (event.key === 'Escape') {
             setOpen(false);
         }
@@ -82,7 +94,7 @@ export default function GlobalSearch() {
                     }}
                     onFocus={() => setOpen(true)}
                     onKeyDown={handleKeyDown}
-                    placeholder="Search modules… (Ctrl+K)"
+                    placeholder="Search users, teachers, students… (Ctrl+K)"
                     className="w-full rounded-lg border-gray-300 bg-gray-50 py-2 pl-9 pr-3 text-sm text-gray-700 focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200"
                 />
             </div>
@@ -90,13 +102,13 @@ export default function GlobalSearch() {
             {open && results.length > 0 && (
                 <ul className="absolute z-50 mt-2 w-full overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-700 dark:bg-gray-800">
                     {results.map((item, index) => {
-                        const Icon = item.icon;
+                        const Icon = ICONS[item.type] ?? User;
                         return (
-                            <li key={item.routeName}>
+                            <li key={item.url}>
                                 <button
                                     type="button"
                                     onMouseEnter={() => setActiveIndex(index)}
-                                    onClick={() => goTo(item)}
+                                    onClick={() => goTo(item.url)}
                                     className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm ${
                                         index === activeIndex
                                             ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300'
@@ -104,7 +116,12 @@ export default function GlobalSearch() {
                                     }`}
                                 >
                                     <Icon size={16} />
-                                    {item.label}
+                                    <div className="min-w-0 flex-1">
+                                        <div className="text-sm font-medium truncate">{item.title}</div>
+                                        <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                                            {item.subtitle}
+                                        </div>
+                                    </div>
                                 </button>
                             </li>
                         );

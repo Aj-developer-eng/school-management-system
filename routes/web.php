@@ -24,6 +24,7 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SchoolClassController;
 use App\Http\Controllers\SchoolSettingController;
 use App\Http\Controllers\SeoController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SpecialRequestController;
 use App\Http\Controllers\StaffMessagesController;
 use App\Http\Controllers\StudentController;
@@ -151,6 +152,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('users', UserController::class)
         ->except(['show'])
         ->names('users');
+
+    Route::get('search', SearchController::class)->name('search');
 
     Route::get('hrm', [UserController::class, 'hrm'])
         ->name('hrm.index');
