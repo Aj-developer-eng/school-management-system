@@ -107,7 +107,7 @@ export default function Index({ sessions, filters }) {
             label: 'Actions',
             width: '120px',
             render: (row) => (
-                <div className="flex items-center gap-3">
+                <div className="flex flex-col sm:flex-row gap-2">
                     {can('academic-sessions.update') && <EditLink routeName="academic-sessions.edit" params={row.id} />}
                     {can('academic-sessions.delete') && <DeleteButton routeName="academic-sessions.destroy" params={row.id} />}
                 </div>
@@ -122,17 +122,17 @@ export default function Index({ sessions, filters }) {
             actions={can('academic-sessions.create') && <CreateButton routeName="academic-sessions.create" />}
         >
             <Card>
-                <div className="p-4">
+                <div className="p-4 sm:p-6">
                     <SearchInput value={filters.search} onChange={handleSearch} placeholder="Search by name…" />
                 </div>
                 {canBulkUpdate && (
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-4 pb-4 dark:border-gray-700">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-200 px-4 pb-4 dark:border-gray-700">
                         <span className="text-sm text-gray-500 dark:text-gray-400">
                             {selectedIds.length} session(s) selected
                         </span>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                             <PrimaryButton
-                                className="gap-2"
+                                className="gap-2 w-full sm:w-auto"
                                 disabled={selectedIds.length === 0}
                                 onClick={() => bulkActivation('activate')}
                             >
@@ -143,7 +143,7 @@ export default function Index({ sessions, filters }) {
                                 type="button"
                                 disabled={selectedIds.length === 0}
                                 onClick={() => bulkActivation('deactivate')}
-                                className="inline-flex items-center gap-2 rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="w-full sm:w-auto inline-flex items-center gap-2 rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 <XCircle className="h-4 w-4" />
                                 <span>Deactivate Selected</span>
