@@ -56,14 +56,10 @@ class AttendanceController extends Controller
 
         $assignment->load(['schoolClass:id,name']);
 
-        // Use the assignment's own session; omit the session filter entirely
-        // so attendance can be viewed/recorded regardless of the active session.
-        $sessionId = $assignment->academic_session_id;
-
+        // List every active enrollment for the assignment's class so the
+        // attendance roster matches the class roster (/classes/{id}). The
+        // attendance date still scopes which records are shown/marked.
         $students = StudentEnrollment::with(['student.user:id,name'])
-            ->when($sessionId, function ($q) use ($sessionId): void {
-                $q->where('academic_session_id', $sessionId);
-            })
             ->where('school_class_id', $assignment->school_class_id)
             ->whereNull('deleted_at')
             ->orderBy('roll_number')
