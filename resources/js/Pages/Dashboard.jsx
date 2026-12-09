@@ -822,10 +822,10 @@ function TeacherDashboard({ assignments, assignmentStats, teacher, timetable }) 
                                 <tr key={a.id} className="border-b border-gray-100 transition-colors last:border-0 hover:bg-indigo-50/40 dark:border-gray-700/50 dark:hover:bg-gray-700/30">
                                     <td className="px-4 py-3 font-medium text-gray-900 dark:text-gray-100">
                                         <Link
-                                            href={route('classes.show', a.school_class?.id)}
+                                            href={route('classes.show', a.schoolClass?.id)}
                                             className="font-medium text-indigo-600 transition-colors hover:text-indigo-700 dark:text-indigo-300 dark:hover:text-indigo-200"
                                         >
-                                            {a.school_class?.name ?? '—'}
+                                            {a.schoolClass?.name ?? '—'}
                                         </Link>
                                     </td>
                                     <td className="px-4 py-3 text-gray-700 dark:text-gray-300">
