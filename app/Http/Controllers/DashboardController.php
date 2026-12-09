@@ -462,6 +462,11 @@ class DashboardController extends Controller
             ])
                 ->where('teacher_id', $teacher->id)
                 ->whereNull('deleted_at')
+                // Exclude assignments whose class has been soft-deleted so
+                // deleted classes never show up on the teacher dashboard.
+                ->whereHas('schoolClass', function ($q): void {
+                    $q->whereNull('deleted_at');
+                })
                 ->orderBy('school_class_id')
                 ->get();
 
