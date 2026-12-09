@@ -462,9 +462,6 @@ class DashboardController extends Controller
             ])
                 ->where('teacher_id', $teacher->id)
                 ->whereNull('deleted_at')
-                ->when($activeSession, function ($q) use ($activeSession): void {
-                    $q->where('academic_session_id', $activeSession->id);
-                })
                 ->orderBy('school_class_id')
                 ->get();
 
