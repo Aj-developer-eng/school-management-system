@@ -43,4 +43,21 @@ class ClassPaper extends Model
     {
         return in_array(strtolower(pathinfo($this->original_name, PATHINFO_EXTENSION)), ['pdf', 'doc', 'docx'], true);
     }
+
+    /**
+     * Whether the stored file is an image (jpg/jpeg/png/webp/gif).
+     */
+    public function isImage(): bool
+    {
+        return in_array(strtolower(pathinfo($this->original_name, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp', 'gif'], true);
+    }
+
+    /**
+     * Whether the stored file is one of the now-supported class paper types
+     * (PDF, Word document or image).
+     */
+    public function isSupportedFile(): bool
+    {
+        return $this->isSupportedDocument() || $this->isImage();
+    }
 }

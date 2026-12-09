@@ -297,7 +297,7 @@ export default function Detail({
 
                             <p className="text-xs text-gray-400">
                                 {(classItem.papers ?? []).length} uploaded ·
-                                PDF/DOC/DOCX, max 20 MB each
+                                PDF/Word, images — max 20 MB each
                             </p>
                         </div>
 
@@ -318,6 +318,13 @@ export default function Detail({
                                         key={paper.id}
                                         className="flex items-center justify-between gap-2 rounded-lg border border-gray-200 p-3 text-sm dark:border-gray-700"
                                     >
+                                        {(paper.mime_type ?? '').startsWith('image/') && (
+                                            <img
+                                                src={route('classes.papers.download', paper.id)}
+                                                alt={paper.original_name}
+                                                className="h-10 w-10 rounded object-cover border border-gray-200 dark:border-gray-700 flex-shrink-0"
+                                            />
+                                        )}
                                         <div className="min-w-0">
                                             <p className="truncate font-medium text-gray-800 dark:text-gray-200">
                                                 {paper.original_name}
@@ -378,14 +385,14 @@ export default function Detail({
                             <div>
                                 <InputLabel
                                     htmlFor="paper_files"
-                                    value="Files (PDF, DOC, or DOCX — up to 10 files, 20 MB each)"
+                                    value="Files (PDF, Word, or images — up to 10 files, 20 MB each)"
                                 />
 
                                 <input
                                     id="paper_files"
                                     type="file"
                                     multiple
-                                    accept=".pdf,.doc,.docx"
+                                    accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.gif"
                                     onChange={(e) =>
                                         setData(
                                             'papers',

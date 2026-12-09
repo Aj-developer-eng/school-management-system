@@ -550,7 +550,7 @@ function PapersModal({ classItem, onClose, canUpload, canDownload, canDelete }) 
                             Papers — {classItem.name}
                         </h2>
                         <p className="text-xs text-gray-400">
-                            {(classItem.papers ?? []).length} uploaded · PDF/DOC/DOCX, max 20 MB each
+                            {(classItem.papers ?? []).length} uploaded · PDF/Word, images — max 20 MB each
                         </p>
                     </div>
                     <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-600">
@@ -566,6 +566,13 @@ function PapersModal({ classItem, onClose, canUpload, canDownload, canDelete }) 
                                     key={paper.id}
                                     className="flex items-center justify-between gap-2 rounded-lg border border-gray-200 p-3 text-sm dark:border-gray-700"
                                 >
+                                    {(paper.mime_type ?? '').startsWith('image/') && (
+                                        <img
+                                            src={route('classes.papers.download', paper.id)}
+                                            alt={paper.original_name}
+                                            className="h-10 w-10 rounded object-cover border border-gray-200 dark:border-gray-700 flex-shrink-0"
+                                        />
+                                    )}
                                     <div className="min-w-0">
                                         <p className="truncate font-medium text-gray-800 dark:text-gray-200">
                                             {paper.original_name}
@@ -614,13 +621,13 @@ function PapersModal({ classItem, onClose, canUpload, canDownload, canDelete }) 
                         <div>
                             <InputLabel
                                 htmlFor="paper_files"
-                                value="Files (PDF, DOC, or DOCX — up to 10 files, 20 MB each)"
+                                value="Files (PDF, Word, or images — up to 10 files, 20 MB each)"
                             />
                             <input
                                 id="paper_files"
                                 type="file"
                                 multiple
-                                accept=".pdf,.doc,.docx"
+                                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.gif"
                                 onChange={(e) => setData('papers', Array.from(e.target.files ?? []))}
                                 className="mt-1 block w-full text-sm text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-indigo-700 hover:file:bg-indigo-100 dark:text-gray-300 dark:file:bg-indigo-500/10 dark:file:text-indigo-300"
                             />

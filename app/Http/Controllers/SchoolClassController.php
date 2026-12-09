@@ -841,6 +841,11 @@ class SchoolClassController extends Controller
 
         abort_unless(Storage::disk('local')->exists($paper->file_path), 404);
 
+        // Images are displayed inline in the browser; documents are downloaded.
+        if (str_starts_with($paper->mime_type, 'image/')) {
+            return Storage::disk('local')->response($paper->file_path, $paper->original_name);
+        }
+
         return Storage::disk('local')->download($paper->file_path, $paper->original_name);
     }
 

@@ -15,9 +15,9 @@ class UploadPapersRequest extends FormRequest
     {
         return [
             'papers' => ['required', 'array', 'min:1', 'max:10'],
-            // PDF and Word documents only — the extension is derived from the
+            // PDF, Word documents and images — the type is derived from the
             // file's actual content, not from the uploaded file name.
-            'papers.*' => ['file', 'mimes:pdf,doc,docx', 'max:20480'],
+            'papers.*' => ['file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp,gif', 'max:20480'],
             'date_of_upload' => ['nullable', 'date'],
         ];
     }
@@ -28,8 +28,8 @@ class UploadPapersRequest extends FormRequest
             'papers.required' => 'Select at least one paper to upload.',
             'papers.min' => 'Select at least one paper to upload.',
             'papers.max' => 'You can upload up to 10 papers at a time.',
-            'papers.*.mimes' => 'Only PDF and Word (doc/docx) files are allowed.',
-            'papers.*.max' => 'Each paper must be smaller than 20 MB.',
+            'papers.*.mimes' => 'Only PDF, Word (doc/docx) and image (jpg/jpeg/png/webp/gif) files are allowed.',
+            'papers.*.max' => 'Each file must be smaller than 20 MB.',
         ];
     }
 }
