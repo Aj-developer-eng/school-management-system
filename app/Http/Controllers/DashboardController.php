@@ -456,19 +456,36 @@ class DashboardController extends Controller
         ];
 
         if ($teacher) {
-            $assignments = TeacherSubjectAssignment::with([
-                'schoolClass:id,name',
-                'academicSession:id,name',
-            ])
-                ->where('teacher_id', $teacher->id)
+            // Same approach as /classes: query SchoolClass directly so class
+            // names come straight from the school_classes table, then eager
+            // load the teacher's assignment for each class. This mirrors the
+            // /classes index query so class names render identically.
+            $classes = SchoolClass::query()
                 ->whereNull('deleted_at')
-                // Exclude assignments whose class has been soft-deleted so
-                // deleted classes never show up on the teacher dashboard.
-                ->whereHas('schoolClass', function ($q): void {
-                    $q->whereNull('deleted_at');
+                ->whereHas('teacherSubjectAssignments', function ($q) use ($teacher): void {
+                    $q->where('teacher_id', $teacher->id)
+                        ->whereNull('deleted_at');
                 })
-                ->orderBy('school_class_id')
+                ->with([
+                    'teacherSubjectAssignments' => function ($q) use ($teacher): void {
+                        $q->where('teacher_id', $teacher->id)
+                            ->whereNull('deleted_at')
+                            ->orderBy('school_class_id');
+                    },
+                ])
+                ->orderBy('name')
                 ->get();
+
+            $assignments = $classes->flatMap(function (SchoolClass $class) {
+                return $class->teacherSubjectAssignments->map(function (TeacherSubjectAssignment $assignment) use ($class) {
+                    return array_merge($assignment->toArray(), [
+                        'schoolClass' => [
+                            'id' => $class->id,
+                            'name' => $class->name,
+                        ],
+                    ]);
+                });
+            });
 
             $stats = [
                 'total_assignments' => $assignments->count(),
