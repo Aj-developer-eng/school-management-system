@@ -67,6 +67,9 @@ const formatTime12 = (time) => {
 };
 
 function StaffDashboard({ stats, quickActions, enrollmentsByClass, invoiceStats, invoiceReferences, timetable, unreadMessageCount = 0, recentConversations = [] }) {
+    // Filter out deleted classes - only show active classes
+    const activeEnrollmentsByClass = enrollmentsByClass?.filter((item) => item.schoolClass?.is_active !== false) || [];
+
     return (
         <>
             {quickActions.length > 0 && (
@@ -97,7 +100,7 @@ function StaffDashboard({ stats, quickActions, enrollmentsByClass, invoiceStats,
             </div>
 
             <EnrollmentBarChart
-                data={enrollmentsByClass}
+                data={activeEnrollmentsByClass}
                 title="Student Enrollments by Class"
                 emptyMessage="No enrollments found for any class."
             />

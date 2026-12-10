@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from '@inertiajs/react';
 
 export default function EnrollmentBarChart({ data, title, emptyMessage = 'No data available.' }) {
     const now = new Date();
@@ -93,13 +94,18 @@ export default function EnrollmentBarChart({ data, title, emptyMessage = 'No dat
                     {/* class labels */}
                     <div className="mt-2 flex flex-nowrap gap-2 pr-8 sm:gap-2.5 overflow-x-auto">
                         {data.map((item) => (
-                            <span
+                            <Link
                                 key={item.label}
-                                className="min-w-[34px] max-w-[160px] rounded px-1.5 py-0.5 text-center text-xs font-semibold text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-800/60 shrink-0 whitespace-nowrap overflow-hidden"
-                                title={item.label}
+                                href={item.schoolClass?.id ? route('classes.show', item.schoolClass.id) : '#'}
+                                className="underline underline-offset-2 hover:text-indigo-600 dark:hover:text-indigo-400"
                             >
-                                {item.label}
-                            </span>
+                                <span
+                                    className="min-w-[34px] max-w-[160px] rounded px-1.5 py-0.5 text-center text-xs font-semibold text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-800/60 shrink-0 whitespace-nowrap overflow-hidden"
+                                    title={item.label}
+                                >
+                                    {item.label}
+                                </span>
+                            </Link>
                         ))}
                     </div>
                 </div>
