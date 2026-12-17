@@ -335,7 +335,7 @@ function ParentModal({ parents, onClose }) {
     const parentList = parents ?? [];
 
     return (
-        <Modal show={Boolean(parents)} onClose={onClose} maxWidth="2xl">
+        <Modal show={Boolean(parents)} onClose={onClose} maxWidth="2xl" className="bg-gray-50">
             <div>
                 <div className="flex items-start justify-between gap-4 border-b border-gray-200 px-6 py-4 dark:border-gray-700">
                     <div>
