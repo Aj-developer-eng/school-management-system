@@ -39,6 +39,11 @@ export default function Index({ invoices, filters }) {
             ),
         },
         {
+            key: 'issue_date',
+            label: 'Issue Date',
+            render: (row) => row.issue_date ? new Date(row.issue_date).toLocaleDateString() : '—',
+        },
+        {
             key: 'student',
             label: 'Student',
             render: (row) => row.student?.user?.name ?? '—',
