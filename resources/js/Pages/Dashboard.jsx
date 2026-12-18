@@ -368,33 +368,36 @@ function ParentDashboard({ children, invoices, feeSummary, todayAttendance, test
             {/* Latest class notes ticker */}
             {can('classes.view-notes') && recentClassNotes.length > 0 && (
                 <div className="animate-fade-in overflow-hidden">
-                    <SectionHeading>Latest Class Notes</SectionHeading>
+                    <div className="flex items-center gap-2 mb-2">
+                        <StickyNote className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+                        <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100 tracking-tight">
+                            Latest Class Notes
+                        </h3>
+                    </div>
                     <div
-                        className="overflow-hidden rounded-xl border border-gray-200 bg-indigo-50 dark:border-gray-700 dark:bg-indigo-900/20 shadow-card"
+                        className="relative overflow-hidden rounded-xl border border-gray-200 bg-white shadow-card dark:border-gray-700 dark:bg-gray-800"
                         role="marquee"
                         aria-label="Latest class notes for your children's classes"
                     >
-                        <div className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-indigo-50 via-transparent to-transparent dark:from-indigo-900/20 dark:via-transparent dark:to-indigo-900/20 pointer-events-none" aria-hidden="true" />
-                        <div className="absolute inset-y-0 right-0 w-3 bg-gradient-to-l from-indigo-50 via-transparent to-transparent dark:from-indigo-900/20 dark:via-transparent dark:to-indigo-900/20 pointer-events-none" aria-hidden="true" />
-                        <div className="relative h-10 overflow-hidden">
-                            <div className="absolute flex items-center gap-8 animate-marquee will-change-transform">
+                        <div className="absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-white via-transparent to-transparent dark:from-gray-800 dark:via-transparent dark:to-gray-800 pointer-events-none" aria-hidden="true" />
+                        <div className="absolute inset-y-0 right-0 w-4 bg-gradient-to-l from-white via-transparent to-transparent dark:from-gray-800 dark:via-transparent dark:to-gray-800 pointer-events-none" aria-hidden="true" />
+                        <div className="relative h-12 overflow-hidden">
+                            <div className="absolute flex items-center gap-6 animate-marquee will-change-transform">
                                 {recentClassNotes.map((note) => (
                                     <div
                                         key={note.id}
-                                        className="flex items-center gap-2 shrink-0 whitespace-nowrap px-3"
+                                        className="flex items-center gap-3 shrink-0 whitespace-nowrap px-4 py-2"
                                     >
-                                        <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
+                                        <span className="inline-flex items-center gap-1 rounded-md bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                                            <StickyNote className="h-3 w-3" />
                                             {note.class_name}
                                         </span>
-                                        <span className="w-px h-3 bg-gray-300 dark:bg-gray-600" aria-hidden="true" />
-                                        <span
-                                            className="text-xs text-gray-700 dark:text-gray-300"
-                                            title={note.body}
-                                        >
+                                        <span className="w-px h-4 bg-gray-200 dark:bg-gray-700" aria-hidden="true" />
+                                        <span className="text-sm text-gray-800 dark:text-gray-200 font-medium" title={note.body}>
                                             {note.body}
                                         </span>
-                                        <span className="w-px h-3 bg-gray-300 dark:bg-gray-600" aria-hidden="true" />
-                                        <span className="text-xs text-gray-400">
+                                        <span className="w-px h-4 bg-gray-200 dark:bg-gray-700" aria-hidden="true" />
+                                        <span className="text-xs text-gray-500 dark:text-gray-500">
                                             {formatDate(note.created_at)}
                                         </span>
                                     </div>
@@ -403,30 +406,28 @@ function ParentDashboard({ children, invoices, feeSummary, todayAttendance, test
                                 {recentClassNotes.map((note) => (
                                     <div
                                         key={`${note.id}-loop`}
-                                        className="flex items-center gap-2 shrink-0 whitespace-nowrap px-3"
+                                        className="flex items-center gap-3 shrink-0 whitespace-nowrap px-4 py-2"
                                     >
-                                        <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
+                                        <span className="inline-flex items-center gap-1 rounded-md bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                                            <StickyNote className="h-3 w-3" />
                                             {note.class_name}
                                         </span>
-                                        <span className="w-px h-3 bg-gray-300 dark:bg-gray-600" aria-hidden="true" />
-                                        <span
-                                            className="text-xs text-gray-700 dark:text-gray-300"
-                                            title={note.body}
-                                        >
+                                        <span className="w-px h-4 bg-gray-200 dark:bg-gray-700" aria-hidden="true" />
+                                        <span className="text-sm text-gray-800 dark:text-gray-200 font-medium" title={note.body}>
                                             {note.body}
                                         </span>
-                                        <span className="w-px h-3 bg-gray-300 dark:bg-gray-600" aria-hidden="true" />
-                                        <span className="text-xs text-gray-400">
+                                        <span className="w-px h-4 bg-gray-200 dark:bg-gray-700" aria-hidden="true" />
+                                        <span className="text-xs text-gray-500 dark:text-gray-500">
                                             {formatDate(note.created_at)}
                                         </span>
                                     </div>
                                 ))}
                             </div>
                         </div>
-                        <div className="flex justify-end px-3 py-1">
+                        <div className="flex justify-end px-4 py-2">
                             <Link
                                 href={route('class-notes.index')}
-                                className="text-xs font-medium text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
+                                className="text-sm font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
                             >
                                 View all class notes →
                             </Link>
