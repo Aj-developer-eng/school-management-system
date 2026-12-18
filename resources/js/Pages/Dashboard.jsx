@@ -5,7 +5,7 @@ import StatusDonutChart from '@/Components/Dashboard/StatusDonutChart';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { useAuth } from '@/utils/authorization';
 import { formatDate, formatTimeRange } from '@/utils/format';
-import { Download, ChevronRight, GraduationCap, MessageCircle, Sparkles } from 'lucide-react';
+import { Download, ChevronRight, GraduationCap, MessageCircle, Sparkles, StickyNote } from 'lucide-react';
 import { Link, router } from '@inertiajs/react';
 
 const statusColors = {
@@ -350,7 +350,7 @@ function TimetableSection({ timetable }) {
     );
 }
 
-function ParentDashboard({ children, invoices, feeSummary, todayAttendance, testResults, timetable, unreadMessageCount = 0, recentConversations = [] }) {
+function ParentDashboard({ children, invoices, feeSummary, todayAttendance, testResults, recentClassNotes = [], timetable, unreadMessageCount = 0, recentConversations = [] }) {
     const { can } = useAuth();
 
     return (
@@ -364,6 +364,76 @@ function ParentDashboard({ children, invoices, feeSummary, todayAttendance, test
                     New Special Request
                 </Link>
             </div>
+
+            {/* Latest class notes ticker */}
+            {can('classes.view-notes') && recentClassNotes.length > 0 && (
+                <div className="animate-fade-in overflow-hidden">
+                    <SectionHeading>Latest Class Notes</SectionHeading>
+                    <div
+                        className="overflow-hidden rounded-xl border border-gray-200 bg-indigo-50 dark:border-gray-700 dark:bg-indigo-900/20 shadow-card"
+                        role="marquee"
+                        aria-label="Latest class notes for your children's classes"
+                    >
+                        <div className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-indigo-50 via-transparent to-transparent dark:from-indigo-900/20 dark:via-transparent dark:to-indigo-900/20 pointer-events-none" aria-hidden="true" />
+                        <div className="absolute inset-y-0 right-0 w-3 bg-gradient-to-l from-indigo-50 via-transparent to-transparent dark:from-indigo-900/20 dark:via-transparent dark:to-indigo-900/20 pointer-events-none" aria-hidden="true" />
+                        <div className="relative h-10 overflow-hidden">
+                            <div className="absolute flex items-center gap-8 animate-marquee will-change-transform">
+                                {recentClassNotes.map((note) => (
+                                    <div
+                                        key={note.id}
+                                        className="flex items-center gap-2 shrink-0 whitespace-nowrap px-3"
+                                    >
+                                        <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
+                                            {note.class_name}
+                                        </span>
+                                        <span className="w-px h-3 bg-gray-300 dark:bg-gray-600" aria-hidden="true" />
+                                        <span
+                                            className="text-xs text-gray-700 dark:text-gray-300"
+                                            title={note.body}
+                                        >
+                                            {note.body}
+                                        </span>
+                                        <span className="w-px h-3 bg-gray-300 dark:bg-gray-600" aria-hidden="true" />
+                                        <span className="text-xs text-gray-400">
+                                            {formatDate(note.created_at)}
+                                        </span>
+                                    </div>
+                                ))}
+                                {/* Duplicated for a seamless loop */}
+                                {recentClassNotes.map((note) => (
+                                    <div
+                                        key={`${note.id}-loop`}
+                                        className="flex items-center gap-2 shrink-0 whitespace-nowrap px-3"
+                                    >
+                                        <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
+                                            {note.class_name}
+                                        </span>
+                                        <span className="w-px h-3 bg-gray-300 dark:bg-gray-600" aria-hidden="true" />
+                                        <span
+                                            className="text-xs text-gray-700 dark:text-gray-300"
+                                            title={note.body}
+                                        >
+                                            {note.body}
+                                        </span>
+                                        <span className="w-px h-3 bg-gray-300 dark:bg-gray-600" aria-hidden="true" />
+                                        <span className="text-xs text-gray-400">
+                                            {formatDate(note.created_at)}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="flex justify-end px-3 py-1">
+                            <Link
+                                href={route('class-notes.index')}
+                                className="text-xs font-medium text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
+                            >
+                                View all class notes →
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* Fee summary cards */}
             <div className="animate-fade-in">
@@ -915,6 +985,7 @@ export default function Dashboard(props) {
         teacher,
         todayAttendance,
         testResults,
+        recentClassNotes,
         unreadMessageCount,
         recentConversations,
     } = props;
@@ -988,6 +1059,7 @@ export default function Dashboard(props) {
                         feeSummary={feeSummary}
                         todayAttendance={todayAttendance ?? []}
                         testResults={testResults ?? []}
+                        recentClassNotes={recentClassNotes ?? []}
                         timetable={props.timetable ?? []}
                         unreadMessageCount={unreadMessageCount ?? 0}
                         recentConversations={recentConversations ?? []}

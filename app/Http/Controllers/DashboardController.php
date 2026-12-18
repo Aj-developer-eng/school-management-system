@@ -8,6 +8,7 @@ use App\Enums\RoleEnum;
 use App\Enums\TestStatusEnum;
 use App\Models\AcademicSession;
 use App\Models\Attendance;
+use App\Models\ClassNote;
 use App\Models\FeeInvoice;
 use App\Models\SchoolClass;
 use App\Models\Student;
@@ -22,6 +23,7 @@ use App\Models\User;
 use App\Services\ActivityLogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -234,6 +236,7 @@ class DashboardController extends Controller
         $invoices = collect();
         $todayAttendance = collect();
         $testResults = collect();
+        $recentClassNotes = collect();
         $feeSummary = [
             'total_invoiced' => 0,
             'total_paid' => 0,
@@ -319,6 +322,32 @@ class DashboardController extends Controller
                         'remarks' => $result->remarks,
                     ])
                     ->values();
+
+                // Latest class notes for the classes the parent's children are
+                // enrolled in (same scope as /class-notes for parents).
+                $noteClassIds = DB::table('student_enrollments as se')
+                    ->join('parent_student as ps', 'ps.student_id', '=', 'se.student_id')
+                    ->where('ps.parent_id', $parent->id)
+                    ->whereNull('se.deleted_at')
+                    ->pluck('se.school_class_id')
+                    ->unique()
+                    ->values();
+
+                if ($noteClassIds->isNotEmpty()) {
+                    $recentClassNotes = ClassNote::with(['schoolClass:id,name', 'creator:id,name'])
+                        ->whereIn('school_class_id', $noteClassIds)
+                        ->whereNull('deleted_at')
+                        ->latest('id')
+                        ->limit(10)
+                        ->get()
+                        ->map(fn (ClassNote $note): array => [
+                            'id' => $note->id,
+                            'body' => Str::limit($note->body, 160),
+                            'class_name' => $note->schoolClass?->name ?? '—',
+                            'created_at' => $note->created_at?->toISOString(),
+                            'creator_name' => $note->creator?->name ?? 'Unknown',
+                        ]);
+                }
             }
         }
 
@@ -390,6 +419,7 @@ class DashboardController extends Controller
             'feeSummary' => $feeSummary,
             'todayAttendance' => $todayAttendance,
             'testResults' => $testResults,
+            'recentClassNotes' => $recentClassNotes,
             'activeSession' => $activeSession?->name,
             'unreadMessageCount' => $unreadMessageCount,
             'recentConversations' => $recentConversations,

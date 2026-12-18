@@ -39,6 +39,10 @@ export default {
                     '0%, 100%': { transform: 'translateY(0)' },
                     '50%': { transform: 'translateY(-10px)' },
                 },
+                marquee: {
+                    '0%': { transform: 'translateX(0)' },
+                    '100%': { transform: 'translateX(-50%)' },
+                },
                 rise: {
                     '0%': { opacity: '0', transform: 'translateY(12px) scale(0.99)' },
                     '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
@@ -54,6 +58,7 @@ export default {
             },
             animation: {
                 'float-slow': 'float-slow 5s ease-in-out infinite',
+                'marquee': 'marquee 25s linear infinite',
                 // 'backwards' fill-mode: hidden during stagger delay, but releases
                 // transform/opacity afterwards so hover transitions keep working.
                 rise: 'rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards',
