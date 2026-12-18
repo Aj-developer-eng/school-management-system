@@ -71,10 +71,7 @@
                 <div class="label">Total Classes</div>
                 <div class="value">{{ $totalClasses }}</div>
             </div>
-            <div class="summary-card">
-                <div class="label">Total Students</div>
-                <div class="value">{{ $totalStudents }}</div>
-            </div>
+           
             <div class="summary-card">
                 <div class="label">Active Classes</div>
                 <div class="value">{{ $classes->where('is_active', true)->count() }}</div>
