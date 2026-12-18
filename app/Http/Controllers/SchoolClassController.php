@@ -882,31 +882,63 @@ class SchoolClassController extends Controller
             $logoBase64 = 'data:' . $media->mime_type . ';base64,' . base64_encode(file_get_contents($media->getPath()));
         }
 
+        // All active classes ordered by level then name.
         $classes = SchoolClass::query()
-            ->selectRaw('(select count(distinct se.student_id)
-                from student_enrollments se
-                where se.school_class_id = school_classes.id
-                    and se.deleted_at is null) as students_count')
+            ->with(['activeFromSession:id,name'])
             ->whereNull('school_classes.deleted_at')
             ->orderBy('level')
             ->orderBy('name')
-            ->get()
-            ->map(fn (SchoolClass $class): array => [
+            ->get(['id', 'name', 'code', 'level', 'active_from_session_id', 'is_active']);
+
+        // Class times (start_time | end_time) from teacher assignments, per class.
+        $timesByClass = TeacherSubjectAssignment::query()
+            ->whereIn('school_class_id', $classes->pluck('id'))
+            ->whereNull('deleted_at')
+            ->whereNotNull('start_time')
+            ->get(['school_class_id', 'start_time', 'end_time'])
+            ->groupBy('school_class_id');
+
+        // Students enrolled in each class (session-agnostic roster).
+        $studentsByClass = DB::table('student_enrollments as se')
+            ->join('students as st', 'st.id', '=', 'se.student_id')
+            ->join('users as u', 'u.id', '=', 'st.user_id')
+            ->whereIn('se.school_class_id', $classes->pluck('id'))
+            ->whereNull('se.deleted_at')
+            ->whereNull('st.deleted_at')
+            ->whereNull('u.deleted_at')
+            ->orderBy('u.name')
+            ->get([
+                'se.school_class_id',
+                'u.name as student_name',
+            ])
+            ->groupBy('school_class_id');
+
+        $rows = collect();
+        foreach ($classes as $class) {
+            $times = $timesByClass->get($class->id, collect());
+            $classTime = $times->isNotEmpty()
+                ? $times->map(fn ($t) => ($t->start_time ?? '') . ' – ' . ($t->end_time ?? ''))->implode(', ')
+                : '—';
+
+            $students = $studentsByClass->get($class->id, collect());
+
+            $rows->push([
                 'id' => $class->id,
                 'name' => $class->name,
-                'code' => $class->code ?? '—',
-                'level' => $class->level ?? '—',
-                'students_count' => (int) ($class->students_count ?? 0),
+                'session' => $class->activeFromSession?->name ?? '—',
+                'class_time' => $classTime,
+                'students' => $students->map(fn ($s) => $s->student_name)->implode(', '),
+                'students_count' => $students->count(),
                 'is_active' => (bool) $class->is_active,
-                'created_at' => $class->created_at?->format('d M Y') ?? '—',
             ]);
+        }
 
         $pdf = Pdf::loadView('pdf.classes-all', [
             'school' => $school,
             'logoBase64' => $logoBase64,
-            'classes' => $classes,
-            'totalClasses' => $classes->count(),
-            'totalStudents' => $classes->sum('students_count'),
+            'classes' => $rows,
+            'totalClasses' => $rows->count(),
+            'totalStudents' => $rows->sum('students_count'),
             'generatedAt' => now()->format('d M Y, h:i A'),
         ]);
 

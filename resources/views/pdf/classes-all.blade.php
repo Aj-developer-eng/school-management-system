@@ -92,12 +92,10 @@
                     <thead>
                         <tr>
                             <th style="width: 8%;">#</th>
-                            <th style="width: 24%;">Class Name</th>
-                            <th class="text-center" style="width: 12%;">Code</th>
-                            <th class="text-center" style="width: 12%;">Level</th>
-                            <th class="text-center" style="width: 16%;">Students</th>
-                            <th class="text-center" style="width: 14%;">Status</th>
-                            <th class="text-center" style="width: 14%;">Added On</th>
+                            <th style="width: 28%;">Class Name</th>
+                            <th style="width: 22%;">Session</th>
+                            <th style="width: 20%;">Class Time</th>
+                            <th style="width: 22%;">Students</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -106,15 +104,19 @@
                             <tr>
                                 <td class="text-center">{{ $counter++ }}</td>
                                 <td>{{ $class['name'] }}</td>
-                                <td class="text-center">{{ $class['code'] }}</td>
-                                <td class="text-center level-cell">{{ $class['level'] }}</td>
-                                <td class="text-center">{{ $class['students_count'] }}</td>
-                                <td class="text-center">
-                                    <span class="badge {{ $class['is_active'] ? 'badge-active' : 'badge-inactive' }}">
-                                        {{ $class['is_active'] ? 'Active' : 'Inactive' }}
-                                    </span>
+                                <td>{{ $class['session'] }}</td>
+                                <td class="text-center">{{ $class['class_time'] }}</td>
+                                <td>
+                                    @if (! empty($class['students']))
+                                        <ul class="list-disc list-inside text-sm leading-relaxed" style="margin: 0; padding-left: 14px;">
+                                            @foreach (explode(', ', $class['students']) as $student)
+                                                <li>{{ $student }}</li>
+                                            @endforeach
+                                        </ul>
+                                    @else
+                                        <span class="text-gray-400">No students</span>
+                                    @endif
                                 </td>
-                                <td class="text-center">{{ $class['created_at'] ?? '—' }}</td>
                             </tr>
                         @endforeach
                     </tbody>
