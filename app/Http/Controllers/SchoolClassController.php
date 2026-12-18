@@ -19,6 +19,8 @@ use App\Enums\RoleEnum;
 use App\Models\Teacher;
 use App\Models\TeacherSubjectAssignment;
 use App\Services\ActivityLogService;
+use App\Services\SchoolSettingsService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -862,5 +864,52 @@ class SchoolClassController extends Controller
         $paper->delete();
 
         return back()->with('success', 'Paper deleted successfully.');
+    }
+
+    /**
+     * Download a PDF of all classes ("classes.download-all").
+     * Super Admin bypasses this check via Gate::before.
+     */
+    public function downloadAllPdf(Request $request, SchoolSettingsService $settingsService): \Illuminate\Http\Response
+    {
+        $this->authorize('classes.download-all');
+
+        $school = $settingsService->get();
+
+        $logoBase64 = null;
+        $media = $school->getFirstMedia($school::LOGO_COLLECTION);
+        if ($media && file_exists($media->getPath())) {
+            $logoBase64 = 'data:' . $media->mime_type . ';base64,' . base64_encode(file_get_contents($media->getPath()));
+        }
+
+        $classes = SchoolClass::query()
+            ->selectRaw('(select count(distinct se.student_id)
+                from student_enrollments se
+                where se.school_class_id = school_classes.id
+                    and se.deleted_at is null) as students_count')
+            ->whereNull('school_classes.deleted_at')
+            ->orderBy('level')
+            ->orderBy('name')
+            ->get()
+            ->map(fn (SchoolClass $class): array => [
+                'id' => $class->id,
+                'name' => $class->name,
+                'code' => $class->code ?? '—',
+                'level' => $class->level ?? '—',
+                'students_count' => (int) ($class->students_count ?? 0),
+                'is_active' => (bool) $class->is_active,
+                'created_at' => $class->created_at?->format('d M Y') ?? '—',
+            ]);
+
+        $pdf = Pdf::loadView('pdf.classes-all', [
+            'school' => $school,
+            'logoBase64' => $logoBase64,
+            'classes' => $classes,
+            'totalClasses' => $classes->count(),
+            'totalStudents' => $classes->sum('students_count'),
+            'generatedAt' => now()->format('d M Y, h:i A'),
+        ]);
+
+        return $pdf->download('all-classes.pdf');
     }
 }

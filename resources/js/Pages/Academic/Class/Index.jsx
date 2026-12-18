@@ -90,6 +90,7 @@ export default function Index({ classes, filters, stats = {}, classTimeOptions =
     const canCreateNotes = can('classes.create-notes');
     const canDeleteNotes = can('classes.create-notes');
     const canManageNotes = canAny(['classes.create-notes', 'classes.view-notes']);
+    const canDownloadAll = can('classes.download-all');
 
     // Attach/detach students against a class from the Students modal
     // (server-side gated by SchoolClassPolicy::manageStudents — students.update).
@@ -279,7 +280,20 @@ export default function Index({ classes, filters, stats = {}, classTimeOptions =
         <AuthenticatedLayout
             title="Classes"
             breadcrumbs={[{ label: 'Classes' }]}
-            actions={can('classes.create') && <CreateButton routeName="classes.create" />}
+            actions={
+                <>
+                    {can('classes.create') && <CreateButton routeName="classes.create" />}
+                    {canDownloadAll && (
+                        <a
+                            href={route('classes.pdf')}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
+                            title="Download all classes PDF"
+                        >
+                            <Download size={16} /> Download All PDF
+                        </a>
+                    )}
+                </>
+            }
         >
             <Card>
                 {stats && (

@@ -78,6 +78,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('classes/{school_class}', [SchoolClassController::class, 'show'])
         ->name('classes.show');
 
+    // Download a PDF of all classes — gated by "classes.download-all".
+    Route::get('classes/pdf', [SchoolClassController::class, 'downloadAllPdf'])
+        ->name('classes.pdf')
+        ->middleware('can:classes.download-all');
+
     // Class papers (PDF/Word exam papers) — permission gated via the
     // classes.upload-papers / classes.download-papers / classes.delete-papers
     // permissions (see SchoolClassPolicy).

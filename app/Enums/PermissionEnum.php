@@ -20,6 +20,7 @@ enum PermissionEnum: string
     case DeleteClassPapers = 'classes.delete-papers';
     case CreateClassNotes = 'classes.create-notes';
     case ViewClassNotes = 'classes.view-notes';
+    case DownloadAllClasses = 'classes.download-all';
 
     // Teachers
     case ViewTeachers = 'teachers.view';

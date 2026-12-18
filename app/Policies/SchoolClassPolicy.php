@@ -75,6 +75,12 @@ class SchoolClassPolicy
         return $user->can('classes.view-notes');
     }
 
+    /** Download a PDF of all classes (gated by "classes.download-all"). */
+    public function downloadAll(User $user): bool
+    {
+        return $user->can('classes.download-all');
+    }
+
     /**
      * Attach students to / detach students from the class roster
      * (gated by "students.update", which a super admin can grant from /roles).
