@@ -366,75 +366,111 @@ function ParentDashboard({ children, invoices, feeSummary, todayAttendance, test
             </div>
 
             {/* Latest class notes ticker */}
-            {can('classes.view-notes') && recentClassNotes.length > 0 && (
-                <div className="animate-fade-in overflow-hidden">
-                    <div className="flex items-center gap-2 mb-2">
-                        <StickyNote className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-                        <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100 tracking-tight">
-                            Latest Class Notes
-                        </h3>
-                    </div>
-                    <div
-                        className="relative overflow-hidden rounded-xl border border-gray-200 bg-white shadow-card dark:border-gray-700 dark:bg-gray-800"
-                        role="marquee"
-                        aria-label="Latest class notes for your children's classes"
-                    >
-                        <div className="absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-white via-transparent to-transparent dark:from-gray-800 dark:via-transparent dark:to-gray-800 pointer-events-none" aria-hidden="true" />
-                        <div className="absolute inset-y-0 right-0 w-4 bg-gradient-to-l from-white via-transparent to-transparent dark:from-gray-800 dark:via-transparent dark:to-gray-800 pointer-events-none" aria-hidden="true" />
-                        <div className="relative h-12 overflow-hidden">
-                            <div className="absolute flex items-center gap-6 animate-marquee will-change-transform">
-                                {recentClassNotes.map((note) => (
-                                    <div
-                                        key={note.id}
-                                        className="flex items-center gap-3 shrink-0 whitespace-nowrap px-4 py-2"
-                                    >
-                                        <span className="inline-flex items-center gap-1 rounded-md bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                                            <StickyNote className="h-3 w-3" />
-                                            {note.class_name}
-                                        </span>
-                                        <span className="w-px h-4 bg-gray-200 dark:bg-gray-700" aria-hidden="true" />
-                                        <span className="text-sm text-gray-800 dark:text-gray-200 font-medium" title={note.body}>
-                                            {note.body}
-                                        </span>
-                                        <span className="w-px h-4 bg-gray-200 dark:bg-gray-700" aria-hidden="true" />
-                                        <span className="text-xs text-gray-500 dark:text-gray-500">
-                                            {formatDate(note.created_at)}
-                                        </span>
-                                    </div>
-                                ))}
-                                {/* Duplicated for a seamless loop */}
-                                {recentClassNotes.map((note) => (
-                                    <div
-                                        key={`${note.id}-loop`}
-                                        className="flex items-center gap-3 shrink-0 whitespace-nowrap px-4 py-2"
-                                    >
-                                        <span className="inline-flex items-center gap-1 rounded-md bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                                            <StickyNote className="h-3 w-3" />
-                                            {note.class_name}
-                                        </span>
-                                        <span className="w-px h-4 bg-gray-200 dark:bg-gray-700" aria-hidden="true" />
-                                        <span className="text-sm text-gray-800 dark:text-gray-200 font-medium" title={note.body}>
-                                            {note.body}
-                                        </span>
-                                        <span className="w-px h-4 bg-gray-200 dark:bg-gray-700" aria-hidden="true" />
-                                        <span className="text-xs text-gray-500 dark:text-gray-500">
-                                            {formatDate(note.created_at)}
-                                        </span>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                        <div className="flex justify-end px-4 py-2">
-                            <Link
-                                href={route('class-notes.index')}
-                                className="text-sm font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
-                            >
-                                View all class notes →
-                            </Link>
-                        </div>
-                    </div>
+            
+{can('classes.view-notes') && recentClassNotes.length > 0 && (
+    <div className="animate-fade-in overflow-hidden">
+        {/* Section Header */}
+        <div className="mb-3 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#fae181]">
+                    <StickyNote className="h-5 w-5 text-[#1d1a48]" />
                 </div>
-            )}
+
+                <div>
+                    <h3 className="text-base font-bold tracking-tight text-[#1d1a48] dark:text-white">
+                        Latest Class Notes
+                    </h3>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                        Important updates from your children's classes
+                    </p>
+                </div>
+            </div>
+
+            <span className="rounded-full bg-[#fae181]/40 px-3 py-1 text-xs font-bold text-[#1d1a48] dark:bg-[#fae181]/20 dark:text-[#fae181]">
+                {recentClassNotes.length} {recentClassNotes.length === 1 ? 'Note' : 'Notes'}
+            </span>
+        </div>
+
+        {/* Notes Container */}
+        <div
+            className="relative overflow-hidden rounded-2xl border border-[#1d1a48]/10 bg-white shadow-[0_4px_20px_rgba(29,26,72,0.06)] dark:border-gray-700 dark:bg-gray-800"
+            role="region"
+            aria-label="Latest class notes for your children's classes"
+        >
+            {/* Top Accent */}
+            <div className="h-1 w-full bg-[#fae181]" />
+
+            {/* Scrolling Notes */}
+            <div className="relative h-[76px] overflow-hidden">
+                {/* Left Fade */}
+                <div
+                    className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-white to-transparent dark:from-gray-800"
+                    aria-hidden="true"
+                />
+
+                {/* Right Fade */}
+                <div
+                    className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-white to-transparent dark:from-gray-800"
+                    aria-hidden="true"
+                />
+
+                <div className="absolute inset-y-0 flex w-max items-center animate-marquee motion-reduce:animate-none hover:[animation-play-state:paused]">
+                    {[...recentClassNotes, ...recentClassNotes].map((note, index) => (
+                        <div
+                            key={`${note.id}-${index}`}
+                            className="flex shrink-0 items-center gap-4 px-6"
+                        >
+                            {/* Class Badge */}
+                            <span className="inline-flex items-center gap-2 rounded-lg bg-[#1d1a48] px-3 py-2 text-xs font-bold text-[#fae181] shadow-sm">
+                                <StickyNote className="h-3.5 w-3.5" />
+                                {note.class_name}
+                            </span>
+
+                            {/* Note Content */}
+                            <div className="max-w-[320px]">
+                                <p
+                                    className="truncate text-sm font-semibold text-[#1d1a48] dark:text-gray-100"
+                                    title={note.body}
+                                >
+                                    {note.body}
+                                </p>
+                                <p className="mt-1 text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                                    Class Update
+                                </p>
+                            </div>
+
+                            {/* Date */}
+                            <span className="whitespace-nowrap rounded-md bg-[#fae181]/30 px-2.5 py-1.5 text-[11px] font-semibold text-[#1d1a48] dark:bg-[#fae181]/15 dark:text-[#fae181]">
+                                {formatDate(note.created_at)}
+                            </span>
+
+                            {/* Separator */}
+                            <div className="ml-3 h-8 w-px bg-gray-200 dark:bg-gray-700" />
+                        </div>
+                    ))}
+                </div>
+            </div>
+
+            {/* Footer */}
+            <div className="flex items-center justify-between border-t border-gray-100 bg-[#1d1a48]/[0.02] px-5 py-3 dark:border-gray-700 dark:bg-gray-900/30">
+                <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                    Stay updated with classroom activities
+                </span>
+
+                <Link
+                    href={route('class-notes.index')}
+                    className="group inline-flex items-center gap-2 rounded-lg bg-[#1d1a48] px-4 py-2 text-xs font-bold text-[#fae181] transition-all duration-200 hover:bg-[#29245f] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#fae181] focus:ring-offset-2"
+                >
+                    View All Notes
+                    <span className="transition-transform duration-200 group-hover:translate-x-1">
+                        →
+                    </span>
+                </Link>
+            </div>
+        </div>
+    </div>
+)}
+
 
             {/* Fee summary cards */}
             <div className="animate-fade-in">
