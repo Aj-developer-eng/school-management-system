@@ -914,12 +914,16 @@ class SchoolClassController extends Controller
             ->groupBy('school_class_id');
 
         $rows = collect();
-        // 12-hour time formatter for the CLASS TIME column.
+        // 12-hour time formatter for the CLASS TIME column. Handles both
+        // full datetimes ("2026-12-21 17:30:00") and time-only values ("17:30:00").
         $formatTime12 = function (?string $time): string {
             if (!$time) {
                 return '—';
             }
-            $dt = \DateTime::createFromFormat('H:i:s', $time) ?? \DateTime::createFromFormat('H:i', $time);
+            $dt = \DateTime::createFromFormat('Y-m-d H:i:s', $time)
+                ?? \DateTime::createFromFormat('Y-m-d H:i', $time)
+                ?? \DateTime::createFromFormat('H:i:s', $time)
+                ?? \DateTime::createFromFormat('H:i', $time);
             return $dt ? $dt->format('g:i A') : $time;
         };
 
