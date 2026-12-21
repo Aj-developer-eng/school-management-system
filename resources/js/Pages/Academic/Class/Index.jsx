@@ -284,13 +284,22 @@ export default function Index({ classes, filters, stats = {}, classTimeOptions =
                 <>
                     {can('classes.create') && <CreateButton routeName="classes.create" />}
                     {canDownloadAll && (
-                        <a
-                            href={route('classes.pdf')}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
-                            title="Download all classes PDF"
-                        >
-                            <Download size={16} /> Download All PDF
-                        </a>
+                        <>
+                            <a
+                                href={route('classes.pdf')}
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
+                                title="Download all classes PDF"
+                            >
+                                <Download size={16} /> Download All PDF
+                            </a>
+                            <a
+                                href={route('classes.csv')}
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-700 ml-2"
+                                title="Download all classes CSV"
+                            >
+                                <Download size={16} /> Download All CSV
+                            </a>
+                        </>
                     )}
                 </>
             }

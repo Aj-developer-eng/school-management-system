@@ -80,6 +80,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('classes/pdf', [SchoolClassController::class, 'downloadAllPdf'])
         ->name('classes.pdf')
         ->middleware('can:classes.download-all');
+
+    // Download a CSV of all classes — gated by "classes.download-all".
+    Route::get('classes/csv', [SchoolClassController::class, 'downloadAllCsv'])
+        ->name('classes.csv')
+        ->middleware('can:classes.download-all');
+
     Route::get('classes/{school_class}', [SchoolClassController::class, 'show'])
         ->name('classes.show');
 

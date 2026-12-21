@@ -882,6 +882,67 @@ class SchoolClassController extends Controller
             $logoBase64 = 'data:' . $media->mime_type . ';base64,' . base64_encode(file_get_contents($media->getPath()));
         }
 
+        $rows = $this->getAllClassesData();
+
+        $pdf = Pdf::loadView('pdf.classes-all', [
+            'school' => $school,
+            'logoBase64' => $logoBase64,
+            'classes' => $rows,
+            'totalClasses' => $rows->count(),
+            'totalStudents' => $rows->sum('students_count'),
+            'generatedAt' => now()->format('d M Y, h:i A'),
+        ]);
+
+        return $pdf->download('all-classes.pdf');
+    }
+
+    /**
+     * Download a CSV of all classes (\"classes.download-all\").
+     * Uses only native PHP fputcsv — no third-party library required.
+     * Super Admin bypasses this check via Gate::before.
+     */
+    public function downloadAllCsv(Request $request): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        $this->authorize('classes.download-all');
+
+        $rows = $this->getAllClassesData();
+
+        $callback = function () use ($rows): void {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, ['#', 'Class Name', 'Session', 'Class Time', 'Students']);
+
+            foreach ($rows as $index => $row) {
+                fputcsv($handle, [
+                    $index + 1,
+                    $row['name'],
+                    $row['session'],
+                    $row['class_time'],
+                    $row['students'],
+                ]);
+            }
+
+            fclose($handle);
+        };
+
+        $headers = [
+            'Content-Type'        => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="all-classes.csv"',
+            'Pragma'              => 'no-cache',
+            'Cache-Control'       => 'must-revalidate, post-check=0, pre-check=0',
+            'Expires'             => '0',
+        ];
+
+        return new StreamedResponse($callback, 200, $headers);
+    }
+
+    /**
+     * Fetch all classes data (name, session, class time, students) shared by
+     * the PDF and CSV downloads. Ordered by level then name.
+     *
+     * @return \Illuminate\Support\Collection<int, array>
+     */
+    private function getAllClassesData(): \Illuminate\Support\Collection
+    {
         // All active classes ordered by level then name.
         $classes = SchoolClass::query()
             ->with(['activeFromSession:id,name'])
@@ -913,7 +974,6 @@ class SchoolClassController extends Controller
             ])
             ->groupBy('school_class_id');
 
-        $rows = collect();
         // 12-hour time formatter for the CLASS TIME column. Handles both
         // full datetimes ("2026-12-21 17:30:00") and time-only values ("17:30:00").
         $formatTime12 = function (?string $time): string {
@@ -927,6 +987,7 @@ class SchoolClassController extends Controller
             return $dt ? $dt->format('g:i A') : $time;
         };
 
+        $rows = collect();
         foreach ($classes as $class) {
             $times = $timesByClass->get($class->id, collect());
             $classTime = $times->isNotEmpty()
@@ -946,15 +1007,6 @@ class SchoolClassController extends Controller
             ]);
         }
 
-        $pdf = Pdf::loadView('pdf.classes-all', [
-            'school' => $school,
-            'logoBase64' => $logoBase64,
-            'classes' => $rows,
-            'totalClasses' => $rows->count(),
-            'totalStudents' => $rows->sum('students_count'),
-            'generatedAt' => now()->format('d M Y, h:i A'),
-        ]);
-
-        return $pdf->download('all-classes.pdf');
+        return $rows;
     }
 }
