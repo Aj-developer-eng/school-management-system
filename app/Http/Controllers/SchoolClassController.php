@@ -914,10 +914,19 @@ class SchoolClassController extends Controller
             ->groupBy('school_class_id');
 
         $rows = collect();
+        // 12-hour time formatter for the CLASS TIME column.
+        $formatTime12 = function (?string $time): string {
+            if (!$time) {
+                return '—';
+            }
+            $dt = \DateTime::createFromFormat('H:i:s', $time) ?? \DateTime::createFromFormat('H:i', $time);
+            return $dt ? $dt->format('g:i A') : $time;
+        };
+
         foreach ($classes as $class) {
             $times = $timesByClass->get($class->id, collect());
             $classTime = $times->isNotEmpty()
-                ? $times->map(fn ($t) => ($t->start_time ?? '') . ' – ' . ($t->end_time ?? ''))->implode(', ')
+                ? $times->map(fn ($t) => $formatTime12($t->start_time) . ' – ' . $formatTime12($t->end_time))->implode(', ')
                 : '—';
 
             $students = $studentsByClass->get($class->id, collect());
