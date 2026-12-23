@@ -509,16 +509,11 @@ class SchoolClassController extends Controller
         $sessionId = null;
         if ($canAssign) {
             // Use the submitted session, falling back to the active one.
+            // The academic session is optional: if none is submitted and no
+            // active session exists, the assignment is stored without a
+            // session (academic_session_id is nullable).
             $sessionId = ($assignmentData['academic_session_id'] ?? null)
                 ?? AcademicSession::active()->value('id');
-
-            // Resolve this before creating the class so a failure can never
-            // leave a class behind without its assignment.
-            if ($sessionId === null) {
-                throw ValidationException::withMessages([
-                    'assignment.academic_session_id' => 'Select an academic session for the class assignment.',
-                ]);
-            }
         }
 
         // The form no longer collects a sort order, so new classes are

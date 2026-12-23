@@ -113,6 +113,29 @@ class ClassCreateAssignmentTest extends TestCase
         $this->assertEquals([], $assignment->days_of_week);
     }
 
+    public function test_assignment_can_be_created_without_an_academic_session(): void
+    {
+        // No active session exists — academic_session_id is now optional.
+        AcademicSession::query()->delete();
+
+        $this->actingAs($this->superAdmin)
+            ->post(route('classes.store'), [
+                'name' => 'Grade 12',
+                'code' => 'G12',
+                'is_active' => true,
+                'assignment' => [
+                    'teacher_id' => $this->teacher->id,
+                ],
+            ])
+            ->assertRedirect(route('classes.index'));
+
+        $class = SchoolClass::where('code', 'G12')->firstOrFail();
+        $assignment = TeacherSubjectAssignment::where('school_class_id', $class->id)->firstOrFail();
+
+        $this->assertNull($assignment->academic_session_id);
+        $this->assertSame($this->teacher->id, $assignment->teacher_id);
+    }
+
     public function test_creating_a_class_without_a_teacher_skips_the_assignment(): void
     {
         $this->actingAs($this->superAdmin)
@@ -199,6 +222,29 @@ class ClassCreateAssignmentTest extends TestCase
             ->assertRedirect(route('classes.index'));
 
         $this->assertDatabaseHas('school_classes', ['code' => 'G11']);
+        $this->assertSame(0, TeacherSubjectAssignment::count());
+    }
+
+    public function test_assignment_section_without_a_teacher_shows_proper_validation_error(): void
+    {
+        $this->actingAs($this->superAdmin)
+            ->post(route('classes.store'), [
+                'name' => 'Grade 9',
+                'code' => 'G9',
+                'is_active' => true,
+                'assignment' => [
+                    'academic_session_id' => $this->session->id,
+                    'start_time' => '08:00',
+                    'end_time' => '09:00',
+                ],
+            ])
+            ->assertSessionHasErrors('assignment.teacher_id')
+            ->assertSessionHasErrors(
+                'assignment.teacher_id',
+                'A teacher is required when you provide a start time, end time, or class days for the assignment.'
+            );
+
+        $this->assertSame(0, SchoolClass::count());
         $this->assertSame(0, TeacherSubjectAssignment::count());
     }
 }
