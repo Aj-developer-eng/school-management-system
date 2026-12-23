@@ -15,6 +15,7 @@ use App\Services\ActivityLogService;
 use App\Services\FeeInvoiceService;
 use App\Services\SchoolSettingsService;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -255,12 +256,14 @@ class FeeInvoiceController extends Controller
 
         $callback = function () use ($invoices): void {
             $handle = fopen('php://output', 'w');
+            // UTF-8 BOM so Excel opens the file with correct encoding.
+            fwrite($handle, "\xEF\xBB\xBF");
             fputcsv($handle, ['Invoice #', 'Issue Date', 'Student', 'Total', 'Paid', 'Balance', 'Status']);
 
             foreach ($invoices as $invoice) {
                 fputcsv($handle, [
                     $invoice->invoice_number,
-                    $invoice->issue_date ? \Carbon\Carbon::parse($invoice->issue_date)->format('Y-m-d') : '—',
+                    $invoice->issue_date ? Carbon::parse($invoice->issue_date)->format('Y-m-d') : '—',
                     $invoice->student?->user?->name ?? '—',
                     number_format($invoice->total_amount, 2),
                     number_format($invoice->paid_amount, 2),
