@@ -9,7 +9,7 @@ const statusConfig = {
     present: { label: 'Present', color: 'emerald', icon: Check, bg: 'bg-emerald-500', text: 'text-emerald-700', ring: 'ring-emerald-500' },
     absent: { label: 'Absent', color: 'red', icon: X, bg: 'bg-red-500', text: 'text-red-700', ring: 'ring-red-500' },
     late: { label: 'Late', color: 'amber', icon: Clock, bg: 'bg-amber-500', text: 'text-amber-700', ring: 'ring-amber-500' },
-    excused: { label: 'Excused', color: 'sky', icon: FileText, bg: 'bg-sky-500', text: 'text-sky-700', ring: 'ring-sky-500' },
+    // excused: { label: 'Excused', color: 'sky', icon: FileText, bg: 'bg-sky-500', text: 'text-sky-700', ring: 'ring-sky-500' },
 };
 
 export default function Show({ assignment, students, date }) {
@@ -120,7 +120,7 @@ export default function Show({ assignment, students, date }) {
                         <StatBadge count={presentCount} label="Present" color="emerald" />
                         <StatBadge count={absentCount} label="Absent" color="red" />
                         <StatBadge count={lateCount} label="Late" color="amber" />
-                        <StatBadge count={excusedCount} label="Excused" color="sky" />
+                        {/* <StatBadge count={excusedCount} label="Excused" color="sky" /> */}
                     </div>
                 </Card>
 
