@@ -18,11 +18,11 @@ export default function Index({ feeStructures, filters, academicSessions, classe
 
     const columns = [
         { key: 'name', label: 'Name' },
-        {
-            key: 'fee_type',
-            label: 'Type',
-            render: (row) => row.fee_type,
-        },
+        // {
+        //     key: 'fee_type',
+        //     label: 'Type',
+        //     render: (row) => row.fee_type,
+        // },
         {
             key: 'amount',
             label: 'Amount',
