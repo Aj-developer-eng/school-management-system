@@ -151,12 +151,12 @@ export const navigation = [
             //     icon: Users,
             //     permission: 'fee-concessions.view',
             // },
-            {
-                label: 'Reports',
-                routeName: 'fee-reports.index',
-                icon: BarChart3,
-                permission: 'fee-invoices.view',
-            },
+            // {
+            //     label: 'Reports',
+            //     routeName: 'fee-reports.index',
+            //     icon: BarChart3,
+            //     permission: 'fee-invoices.view',
+            // },
             {
                 label: 'Attendance Report',
                 routeName: 'attendance.report',

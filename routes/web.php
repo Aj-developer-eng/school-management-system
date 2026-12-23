@@ -220,6 +220,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('fee-invoices.pdf');
     Route::get('fee-invoices/{fee_invoice}/print', [FeeInvoiceController::class, 'printInvoice'])
         ->name('fee-invoices.print');
+    Route::get('fee-invoices/csv', [FeeInvoiceController::class, 'downloadAllCsv'])
+        ->name('fee-invoices.csv')
+        ->middleware('can:fee-invoices.view');
     Route::resource('fee-invoices', FeeInvoiceController::class)
         ->parameters(['fee-invoices' => 'fee_invoice'])
         ->names('fee-invoices');

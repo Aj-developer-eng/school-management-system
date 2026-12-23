@@ -7,7 +7,7 @@ import Pagination from '@/Components/Ui/Pagination';
 import SearchInput from '@/Components/Ui/SearchInput';
 import useFilter from '@/hooks/useFilter';
 import { useAuth } from '@/utils/authorization';
-import { BarChart3, Printer } from 'lucide-react';
+import { BarChart3, Download, Printer } from 'lucide-react';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 
@@ -20,6 +20,7 @@ const statusColors = {
 
 export default function Index({ invoices, filters }) {
     const { can } = useAuth();
+    const canDownloadAll = can('fee-invoices.view');
     const handleSearch = useFilter('fee-invoices.index');
     const [statusFilter, setStatusFilter] = useState(filters.status ?? '');
 
@@ -130,6 +131,15 @@ export default function Index({ invoices, filters }) {
                         Reports
                     </Link>
                     {can('fee-invoices.create') && <CreateButton routeName="fee-invoices.create" />}
+                    {canDownloadAll && (
+                        <a
+                            href={route('fee-invoices.csv')}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-700"
+                            title="Download all invoices CSV"
+                        >
+                            <Download size={16} /> Download All CSV
+                        </a>
+                    )}
                 </div>
             }
         >

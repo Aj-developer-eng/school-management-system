@@ -21,6 +21,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class FeeInvoiceController extends Controller
 {
@@ -222,6 +223,64 @@ class FeeInvoiceController extends Controller
         $pdf = Pdf::loadView('pdf.fee-invoice', $this->invoiceViewData($feeInvoice, $settingsService));
 
         return $pdf->download("invoice-{$feeInvoice->invoice_number}.pdf");
+    }
+
+    /**
+     * Download a CSV of all invoices the current user may view ("fee-invoices.download-all").
+     * Parents/students are scoped to their own invoices; staff see everything.
+     * Uses only native PHP fputcsv — no third-party library required.
+     */
+    public function downloadAllCsv(Request $request): StreamedResponse
+    {
+        $this->authorize('fee-invoices.view');
+
+        $invoices = FeeInvoice::query()
+            ->with(['student.user'])
+            ->when($this->scopedStudentIds($request->user()), function ($query, $studentIds): void {
+                $query->whereIn('student_id', $studentIds);
+            })
+            ->when($request->search, function ($query, $search): void {
+                $query->where(function ($q) use ($search): void {
+                    $q->where('invoice_number', 'like', "%{$search}%")
+                        ->orWhereHas('student.user', function ($sq) use ($search): void {
+                            $sq->where('name', 'like', "%{$search}%");
+                        });
+                });
+            })
+            ->when($request->status, function ($query, $status): void {
+                $query->where('status', $status);
+            })
+            ->latest()
+            ->get();
+
+        $callback = function () use ($invoices): void {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, ['Invoice #', 'Issue Date', 'Student', 'Total', 'Paid', 'Balance', 'Status']);
+
+            foreach ($invoices as $invoice) {
+                fputcsv($handle, [
+                    $invoice->invoice_number,
+                    $invoice->issue_date ? \Carbon\Carbon::parse($invoice->issue_date)->format('Y-m-d') : '—',
+                    $invoice->student?->user?->name ?? '—',
+                    number_format($invoice->total_amount, 2),
+                    number_format($invoice->paid_amount, 2),
+                    number_format($invoice->balance, 2),
+                    ucfirst($invoice->status),
+                ]);
+            }
+
+            fclose($handle);
+        };
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="fee-invoices.csv"',
+            'Pragma' => 'no-cache',
+            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+            'Expires' => '0',
+        ];
+
+        return new StreamedResponse($callback, 200, $headers);
     }
 
     /**
