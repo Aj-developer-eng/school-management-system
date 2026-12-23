@@ -268,7 +268,7 @@ class FeeInvoiceController extends Controller
                     number_format($invoice->total_amount, 2),
                     number_format($invoice->paid_amount, 2),
                     number_format($invoice->balance, 2),
-                    ucfirst($invoice->status),
+                    $invoice->status->label(),
                 ]);
             }
 
